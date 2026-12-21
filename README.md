@@ -1,5 +1,5 @@
 # Theme customization (editor theme)
-Customise the theme of the editor (for app acode). Plugging is generate with IA
+Customise the theme of the editor (for app acode).
 
 Customize the editor theme by category (functions, strings, keywords, etc.) using a visual interface.
 
