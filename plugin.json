@@ -1,7 +1,7 @@
 {
   "id": "com.theme.customization",
   "name": "Theme customization (editor theme)",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "main": "main.js",
   "readme": "README.md",
   "icon": "icon.png",
