@@ -86,10 +86,14 @@
 .tsm pre div{white-space:pre;width:max-content;min-width:100%;padding-right:12px;box-sizing:border-box}
 .tsm em{display:inline-block;width:3ch;margin-right:8px;padding:0 4px;text-align:right;font-style:normal}
 .tsm h3{margin:20px 16px 8px;font-size:15px}
-.tsm .row{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 16px;border:0;border-bottom:1px solid var(--border-color);background:none;color:inherit;font:inherit;text-align:left}
-.tsm .row i{width:30px;height:30px;border-radius:6px;border:2px solid var(--border-color)}
-.tsm .row b{flex:1;font-weight:normal}
-.tsm .row code{font-size:12px;opacity:.7}
+.tsm .row{display:flex;align-items:center;border-bottom:1px solid var(--border-color)}
+.tsm .pick{flex:1;display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 16px;border:0;background:none;color:inherit;font:inherit;text-align:left}
+.tsm .pick i{width:30px;height:30px;border-radius:6px;border:2px solid var(--border-color)}
+.tsm .pick b{flex:1;font-weight:normal}
+.tsm .pick code{font-size:12px;opacity:.7}
+.tsm .sty{display:flex;gap:6px;padding-right:12px}
+.tsm .sty button{width:34px;height:34px;border:1px solid var(--border-color);border-radius:6px;background:none;color:inherit;font:inherit}
+.tsm .sty button.on{border-color:var(--active-color);background:var(--secondary-color);color:var(--active-color)}
 .tsm .act{display:block;width:calc(100% - 32px);margin:12px 16px;padding:12px;border-radius:6px;border:1px solid var(--border-color);background:var(--secondary-color);color:var(--secondary-text-color);font:inherit}`;
 
   const app = {
@@ -101,29 +105,32 @@
       }
       const settings = acode.require("settings");
       this.colors = { ...DARK, ...settings.value[ID]?.colors };
+      this.styles = { ...settings.value[ID]?.styles }; // ex. { keyword: "bi" } = gras + italique
       this.register();
 
       const preview = SAMPLE.split("\n")
         .map((line, i) => `<div><em data-k="lineNumber">${i + 1}</em>${render(line)}</div>`)
         .join("");
-      const rows = (list) => list
-        .map(([k, label]) => `<button class="row" data-row="${k}"><i></i><b>${label}</b><code></code></button>`)
+      const flags = `<span class="sty"><button data-s="b" title="Bold" style="font-weight:700">B</button><button data-s="i" title="Italic" style="font-style:italic">I</button><button data-s="u" title="Underline" style="text-decoration:underline">U</button></span>`;
+      const rows = (list, styled) => list
+        .map(([k, label]) => `<div class="row" data-row="${k}"><button class="pick"><i></i><b>${label}</b><code></code></button>${styled ? flags : ""}</div>`)
         .join("");
 
       this.root = document.createElement("div");
       this.root.className = "tsm";
       this.root.innerHTML = `<style>${CSS}</style><pre>${preview}</pre>
         <button class="act" data-act="use">Use my theme</button>
-        <h3>Code color</h3>${rows(SYNTAX)}
+        <h3>Code color</h3>${rows(SYNTAX, true)}
         <h3>Editor color</h3>${rows(UI)}
         <h3>Starting from a template</h3>
         <button class="act" data-act="dark">Dark theme</button>
         <button class="act" data-act="light">Light theme</button>`;
       this.root.onclick = (e) => {
-        const el = e.target.closest("[data-k],[data-row],[data-act]");
+        const el = e.target.closest("[data-s],[data-k],[data-row],[data-act]");
         if (!el) return;
-        const { k, row, act } = el.dataset;
+        const { s, k, row, act } = el.dataset;
         if (act) this.action(act);
+        else if (s) this.toggle(el.closest("[data-row]").dataset.row, s);
         else this.pick(row || k);
       };
       this.page = $page;
@@ -157,7 +164,14 @@
       return createTheme({
         dark: isDark(c.background),
         highlightStyle: createHighlightStyle(
-          SYNTAX.map(([key, , tags]) => ({ tag: tags(cm.tags), color: c[key] })),
+          SYNTAX.map(([key, , tags]) => {
+            const f = this.styles[key] || "";
+            const rule = { tag: tags(cm.tags), color: c[key] };
+            if (f.includes("b")) rule.fontWeight = "bold";
+            if (f.includes("i")) rule.fontStyle = "italic";
+            if (f.includes("u")) rule.textDecoration = "underline";
+            return rule;
+          }),
         ),
         styles: {
           "&": { color: c.foreground, backgroundColor: c.background },
@@ -196,7 +210,7 @@
 
     save() {
       const settings = acode.require("settings");
-      settings.value[ID] = { colors: this.colors };
+      settings.value[ID] = { colors: this.colors, styles: this.styles };
       settings.update(false);
     },
 
@@ -205,7 +219,13 @@
       const pre = this.root.querySelector("pre");
       pre.style.background = c.background;
       pre.style.color = c.foreground;
-      this.root.querySelectorAll("[data-k]").forEach((el) => { el.style.color = c[el.dataset.k]; });
+      this.root.querySelectorAll("[data-k]").forEach((el) => {
+        const f = this.styles[el.dataset.k] || "";
+        el.style.color = c[el.dataset.k];
+        el.style.fontWeight = f.includes("b") ? "bold" : "";
+        el.style.fontStyle = f.includes("i") ? "italic" : "";
+        el.style.textDecoration = f.includes("u") ? "underline" : "";
+      });
       pre.querySelectorAll("em").forEach((el) => { el.style.background = c.gutter; });
       pre.children[5].style.background = soft(c.activeLine);
       const selected = pre.querySelector('[data-k="property"]');
@@ -215,6 +235,8 @@
         const value = c[row.dataset.row];
         row.querySelector("i").style.background = value;
         row.querySelector("code").textContent = value;
+        const f = this.styles[row.dataset.row] || "";
+        row.querySelectorAll("[data-s]").forEach((b) => b.classList.toggle("on", f.includes(b.dataset.s)));
       });
     },
 
@@ -229,11 +251,20 @@
       this.apply();
     },
 
+    toggle(key, flag) {
+      const current = this.styles[key] || "";
+      this.styles[key] = current.includes(flag) ? current.replace(flag, "") : current + flag;
+      this.save();
+      this.paint();
+      this.apply();
+    },
+
     async action(act) {
       if (act !== "use") {
         const ok = await acode.require("confirm")("Modèle", "Remplacer toutes vos couleurs par ce modèle ?");
         if (!ok) return;
         this.colors = { ...(act === "dark" ? DARK : LIGHT) };
+        this.styles = {};
         this.save();
         this.paint();
       }
