@@ -1,36 +1,36 @@
 (() => {
-  const ID = "com.theme.surmesure";
-  const THEME = "surmesure";
-  const CMD = "theme-surmesure";
+  const ID = "com.theme.customization";
+  const THEME = "customization";
+  const CMD = "theme-customization";
 
   // [clé, libellé, tags Lezer correspondants]
   const SYNTAX = [
-    ["keyword", "Mots-clés", (t) => [t.keyword]],
-    ["function", "Fonctions", (t) => [t.function(t.variableName), t.function(t.propertyName), t.macroName]],
+    ["keyword", "Keywords", (t) => [t.keyword]],
+    ["function", "Functions", (t) => [t.function(t.variableName), t.function(t.propertyName), t.macroName]],
     ["variable", "Variables", (t) => [t.variableName]],
-    ["property", "Propriétés", (t) => [t.propertyName]],
-    ["string", "Chaînes de caractères", (t) => [t.string, t.special(t.string), t.character]],
-    ["regexp", "Regex et échappements", (t) => [t.regexp, t.escape]],
-    ["number", "Nombres", (t) => [t.number, t.color]],
-    ["constant", "Booléens et constantes", (t) => [t.bool, t.null, t.atom, t.constant(t.variableName)]],
-    ["comment", "Commentaires", (t) => [t.comment, t.meta]],
-    ["operator", "Opérateurs", (t) => [t.operator]],
-    ["punctuation", "Ponctuation et parenthèses", (t) => [t.punctuation]],
+    ["property", "Properties", (t) => [t.propertyName]],
+    ["string", "Strings", (t) => [t.string, t.special(t.string), t.character]],
+    ["regexp", "Regex", (t) => [t.regexp, t.escape]],
+    ["number", "Numbers", (t) => [t.number, t.color]],
+    ["constant", "Booleans et constants", (t) => [t.bool, t.null, t.atom, t.constant(t.variableName)]],
+    ["comment", "Comments", (t) => [t.comment, t.meta]],
+    ["operator", "Operators", (t) => [t.operator]],
+    ["punctuation", "Punctuations and parenthesis", (t) => [t.punctuation]],
     ["type", "Types et classes", (t) => [t.typeName, t.className, t.namespace, t.labelName]],
-    ["tag", "Balises HTML/XML", (t) => [t.tagName]],
-    ["attribute", "Attributs", (t) => [t.attributeName]],
-    ["heading", "Titres Markdown", (t) => [t.heading]],
-    ["link", "Liens", (t) => [t.link, t.url]],
-    ["invalid", "Erreurs de syntaxe", (t) => [t.invalid]],
+    ["tag", "HTML/XML's Balises", (t) => [t.tagName]],
+    ["attribute", "Attributes", (t) => [t.attributeName]],
+    ["heading", "Titles Markdown", (t) => [t.heading]],
+    ["link", "Links", (t) => [t.link, t.url]],
+    ["invalid", "Errors", (t) => [t.invalid]],
   ];
   const UI = [
-    ["background", "Fond de l’éditeur"],
-    ["foreground", "Texte par défaut"],
-    ["cursor", "Curseur"],
-    ["selection", "Sélection"],
-    ["activeLine", "Ligne active"],
-    ["gutter", "Fond de la marge"],
-    ["lineNumber", "Numéros de ligne"],
+    ["background", "Editor background"],
+    ["foreground", "Default text"],
+    ["cursor", "Cursor"],
+    ["selection", "Selection"],
+    ["activeLine", "Active line"],
+    ["gutter", "Marging background"],
+    ["lineNumber", "Lines numbers"],
   ];
   const KEYS = [...SYNTAX, ...UI].map((f) => f[0]);
   const preset = (list) => Object.fromEntries(list.split(" ").map((c, i) => [KEYS[i], c]));
@@ -57,7 +57,7 @@
     return r * 0.299 + g * 0.587 + b * 0.114 < 128;
   };
 
-  const SAMPLE = `«comment // Touchez un mot pour le colorer»
+  const SAMPLE = `«comment // Touch word to color it»
 «keyword import» { «variable lire» } «keyword from» «string "fs"»;
 
 «keyword class» «type Compteur» {
@@ -96,7 +96,7 @@
     init($page) {
       this.themes = acode.require("editorThemes");
       if (!this.themes) {
-        acode.require("toast")?.("Thème sur mesure : mettez Acode à jour (version CodeMirror requise).", 5000);
+        acode.require("toast")?.("Thème customizer : mettez Acode à jour (version CodeMirror requise).", 5000);
         return;
       }
       const settings = acode.require("settings");
@@ -113,12 +113,12 @@
       this.root = document.createElement("div");
       this.root.className = "tsm";
       this.root.innerHTML = `<style>${CSS}</style><pre>${preview}</pre>
-        <button class="act" data-act="use">Utiliser mon thème</button>
-        <h3>Couleurs du code</h3>${rows(SYNTAX)}
-        <h3>Couleurs de l’éditeur</h3>${rows(UI)}
-        <h3>Repartir d’un modèle</h3>
-        <button class="act" data-act="dark">Modèle sombre</button>
-        <button class="act" data-act="light">Modèle clair</button>`;
+        <button class="act" data-act="use">Use my theme</button>
+        <h3>Code color</h3>${rows(SYNTAX)}
+        <h3>Editor color</h3>${rows(UI)}
+        <h3>Starting from a template</h3>
+        <button class="act" data-act="dark">Dark theme</button>
+        <button class="act" data-act="light">Light theme</button>`;
       this.root.onclick = (e) => {
         const el = e.target.closest("[data-k],[data-row],[data-act]");
         if (!el) return;
@@ -178,7 +178,7 @@
       this.themes.unregister(THEME);
       this.themes.register({
         id: THEME,
-        caption: "Mon thème sur mesure",
+        caption: "My theme",
         dark,
         getExtension: () => this.build(),
         config: { name: THEME, dark, ...c, class: c.type },
