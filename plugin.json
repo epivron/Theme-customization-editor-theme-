@@ -9,5 +9,6 @@
   "price": 0,
   "license": "MIT",
   "keywords": ["theme", "colors", "syntaxe", "customization"],
-  "author": { "name": "Claude IA" }
+  "author": { "name": "Claude IA" },
+  "repository": "https://github.com/epivron/Theme-customization-editor-theme-.git"
 }
