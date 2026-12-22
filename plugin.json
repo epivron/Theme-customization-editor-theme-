@@ -1,0 +1,13 @@
+{
+  "id": "com.theme.surmesure",
+  "name": "Thème sur mesure",
+  "version": "1.0.0",
+  "main": "main.js",
+  "readme": "readme.md",
+  "icon": "icon.png",
+  "minVersionCode": 290,
+  "price": 0,
+  "license": "MIT",
+  "keywords": ["theme", "couleurs", "syntaxe", "personnalisation"],
+  "author": { "name": "Votre nom" }
+}
